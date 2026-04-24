@@ -1,0 +1,22 @@
+[
+  {
+    "id": "brute_force.md",
+    "text": "Brute Force Login\n- Typical signs: many 401/403 on /login, repeated failed password events, same IP across attempts.\n- Risk: account takeover.\n- Remediation: rate limiting, lockout/backoff, MFA, detect repeated failures, block abusive IPs."
+  },
+  {
+    "id": "sqli.md",
+    "text": "SQL Injection (SQLi)\n- Typical signs: ' OR 1=1, UNION SELECT, information_schema, sleep(), benchmark(), --, /* */, ; DROP\n- Appears in URL parameters like ?id=1 OR 1=1 or in POST bodies.\n- Risk: attacker can read/modify database data.\n- Remediation: parameterized queries, input validation, least-privilege DB user, WAF rules, log and block repeated attempts."
+  },
+  {
+    "id": "ssrf.md",
+    "text": "SSRF (Server-Side Request Forgery)\n- Typical signs: user-controlled URL fetch like /fetch?url=http://...\n- High-risk targets: 169.254.169.254 (cloud metadata), localhost, internal IP ranges.\n- Risk: internal network access, secret leakage (cloud creds).\n- Remediation: allowlist domains, block link-local/internal IPs, disable redirects, validate URL scheme and DNS."
+  },
+  {
+    "id": "traversal.md",
+    "text": "Directory Traversal\n- Typical signs: ../, ..%2f, %2e%2e%2f, attempts to access /etc/passwd, /proc/self/environ\n- Example: GET /../../etc/passwd\n- Risk: read sensitive files, configuration leaks.\n- Remediation: normalize paths, strict allowlist for file access, block traversal patterns at edge/WAF."
+  },
+  {
+    "id": "xss.md",
+    "text": "Cross-Site Scripting (XSS)\n- Typical signs: <script>, javascript:, onerror=, onload=, alert(1), img src=x onerror=...\n- Often in query parameters: /search?q=<script>...\n- Risk: attacker runs JS in user browser, steals cookies/tokens, defaces UI.\n- Remediation: output escaping, CSP headers, input sanitization, avoid unsafe DOM sinks."
+  }
+]

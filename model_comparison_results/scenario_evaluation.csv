@@ -1,0 +1,7 @@
+Scenario,Description,Expected,ML-only label,ML-only prob,ML-only correct,Full pipeline label,Full pipeline prob,Full pipeline correct,Triggered by
+Normal Traffic,10 normal GET requests from different IPs (200 OK),safe,safe,0.4722,✓,safe,0.4787,✓,ML classifier
+Brute-Force Login,20 failed POST /login (401) from single IP — classic brute force,danger,danger,0.7896,✓,danger,0.85,✓,brute_force_login
+Path Scanning,8 unique admin-path 404s from single IP — scanning for vulnerabilities,danger,safe,0.6706,✗,safe,0.7306,✗,path_scanning
+5xx Error Burst,25 server errors (500) from single IP — possible DoS or misconfiguration probe,danger,safe,0.7238,✗,danger,0.7651,✓,error_burst_5xx
+IOC: SQL Injection,Single request containing UNION SELECT — IOC hard rule,danger,safe,0.5949,✗,danger,1.0,✓,IOC rule
+IOC: XSS Attack,Single request with <script> payload — IOC hard rule,danger,safe,0.5363,✗,danger,1.0,✓,IOC rule

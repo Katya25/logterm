@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOGTERM</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+  <div class="term">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div class="brand-title">LOGTERM</div>
+        <div class="brand-sub">Live security monitor</div>
+      </div>
+
+      <div class="cmd">
+        <div class="cmd-prefix">&gt;</div>
+        <input id="cmdInput" class="cmd-input" spellcheck="false" autocomplete="off"
+          placeholder='Type a command: help | alerts | open 0 | clear alerts | threshold 0.8 | sound on | mode/single_line' />
+        <button type="button" id="cmdRun" class="cmd-btn">Run</button>
+      </div>
+
+      <div class="status">
+        <div class="status-item">
+          <div class="status-k">Polling</div>
+          <div class="status-v"><span id="pollState">ON</span></div>
+        </div>
+        <div class="status-item">
+          <div class="status-k">Threshold</div>
+          <div class="status-v"><span id="uiThreshold">0.55</span></div>
+        </div>
+        <div class="status-item">
+          <div class="status-k">Sound</div>
+          <div class="status-v"><span id="soundState">ON</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Left: alerts list -->
+      <section class="panel left">
+        <div class="panel-head">
+          <div class="panel-title">ALERT FEED</div>
+          <div class="panel-actions">
+            <button type="button" id="btnRefresh" class="btn ghost">Refresh</button>
+            <button type="button" id="btnClearAlerts" class="btn danger">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="filters">
+            <div class="chip" id="chipAll" data-filter="all">All</div>
+            <div class="chip" id="chipDanger" data-filter="danger">Danger</div>
+            <div class="chip" id="chipSafe" data-filter="safe">Safe</div>
+            <div class="chip" id="chipEvents" data-filter="events">Events</div>
+          </div>
+
+          <div id="alertsList" class="alerts">
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: details + manual mode -->
+      <section class="panel right">
+        <div class="panel-head">
+          <div class="panel-title">DETAILS</div>
+          <div class="panel-actions">
+            <div class="hint">Click an alert or type: <span class="mono">open 0</span> or <span
+                class="mono">mode/single_line</span></div>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div id="detailsEmpty" class="empty">
+            <div class="empty-title">No alert selected</div>
+            <div class="empty-sub">When a suspicious pattern is detected, it appears on the left.</div>
+            <div class="empty-sub">Use commands: <span class="mono">help</span>, <span class="mono">alerts</span>, <span
+                class="mono">open N</span>, <span class="mono">mode/single_line</span>.</div>
+          </div>
+
+          <!-- Manual single-line mode -->
+          <div id="manualSingle" class="manual hidden">
+            <div class="empty-title">MANUAL CHECK, SINGLE LINE</div>
+            <div class="empty-sub">Paste 1 log line and run. Command: <span class="mono">mode/single_line</span></div>
+
+            <textarea id="manualInput" class="manual-input" spellcheck="false"
+              placeholder='203.0.113.10 - - [12/Jan/2025:10:15:33 +0000] "GET /home HTTP/1.1" 200 512'></textarea>
+
+            <div class="manual-actions">
+              <button type="button" id="manualRun" class="btn">Run</button>
+              <button type="button" id="manualClose" class="btn ghost">Close</button>
+            </div>
+
+            <div id="manualResult" class="manual-result hidden">
+              <div class="details-top">
+                <div id="manualBadge" class="badge">-</div>
+                <div class="details-meta">
+                  <div><span class="k">P(danger):</span> <span id="manualProb">-</span></div>
+                  <div><span class="k">Threshold:</span> <span id="manualThr">-</span></div>
+                  <div><span class="k">Mode:</span> <span id="manualMode">single</span></div>
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">Explanation</div>
+                <pre id="manualExplain" class="pre"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div id="details" class="details hidden">
+            <div class="details-top">
+              <div id="detailsLabel" class="badge">safe</div>
+              <div class="details-meta">
+                <div><span class="k">Time:</span> <span id="detailsTs">-</span></div>
+                <div><span class="k">Source:</span> <span id="detailsSource">-</span></div>
+                <div><span class="k">P(danger):</span> <span id="detailsProb">-</span></div>
+                <div><span class="k">Top event:</span> <span id="detailsTopEvent">-</span></div>
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">Summary</div>
+              <pre id="detailsSummary" class="pre"></pre>
+            </div>
+
+            <div class="block" id="detailsEventsBlock">
+              <div class="block-title">Events</div>
+              <pre id="detailsEvents" class="pre"></pre>
+            </div>
+
+            <div class="block" id="detailsExplanationBlock">
+              <div class="block-title">Explanation + steps</div>
+              <pre id="detailsExplanation" class="pre"></pre>
+            </div>
+
+            <div class="block" id="detailsSourcesBlock">
+              <div class="block-title">Sources</div>
+              <div id="detailsSources" class="sources"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom console -->
+    <footer class="console">
+      <div class="console-head">
+        <div class="panel-title">CONSOLE</div>
+        <div class="console-actions">
+          <button type="button" id="btnPause" class="btn ghost">Pause polling</button>
+          <button type="button" id="btnClearConsole" class="btn ghost">Clear console</button>
+        </div>
+      </div>
+      <div id="consoleOut" class="console-out"></div>
+    </footer>
+
+    <audio id="beep" preload="auto">
+      <source src="/static/beep.mp3" type="audio/mpeg" />
+    </audio>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

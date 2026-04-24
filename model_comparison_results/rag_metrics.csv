@@ -1,0 +1,5 @@
+scenario,condition,word_count,remediation_steps,technical_terms,names_attack,sources_cited
+Brute-Force Login Attack,without_rag,184,5,6,True,0
+Brute-Force Login Attack,with_rag,167,5,6,True,3
+SQL Injection Attempt,without_rag,191,7,5,True,0
+SQL Injection Attempt,with_rag,183,5,10,True,3

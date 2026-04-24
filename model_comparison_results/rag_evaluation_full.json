@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "Brute-Force Login Attack",
+    "no_rag": "The web server logs indicate a series of 20 failed login attempts (HTTP status code 401) from the IP address 5.5.5.5, all targeting the login endpoint. This pattern suggests a brute-force attack, where an attacker systematically tries different passwords to gain unauthorized access to user accounts. Such behavior is dangerous as it can lead to account compromise, data breaches, and unauthorized access to sensitive information.\n\nTo address this issue, consider the following remediation or investigation steps:\n\n1. **Block the IP Address**: Temporarily block the IP address 5.5.5.5 to prevent further login attempts from that source.\n2. **Implement Rate Limiting**: Configure rate limiting on the login endpoint to restrict the number of login attempts from a single IP address within a specified timeframe.\n3. **Enable Account Lockout**: Implement an account lockout policy that temporarily locks accounts after a certain number of failed login attempts.\n4. **Monitor and Analyze Logs**: Continuously monitor server logs for unusual patterns and analyze them to identify potential threats or compromised accounts.\n5. **Enhance Authentication Security**: Consider implementing multi-factor authentication (MFA) to add an additional layer of security to user accounts.",
+    "with_rag": "The web server logs indicate a brute-force login attack, where the same IP address (5.5.5.5) has made 20 consecutive failed login attempts, all resulting in a 401 Unauthorized status. This pattern is concerning because it suggests an attempt to gain unauthorized access to user accounts, which could lead to account takeover if successful. The repeated failed attempts can overwhelm the server and indicate a potential security vulnerability that attackers may exploit.\n\nTo remediate or investigate this issue, consider the following steps:\n1. Implement rate limiting to restrict the number of login attempts from a single IP address within a specific timeframe.\n2. Enable account lockout mechanisms that temporarily disable accounts after a certain number of failed login attempts.\n3. Use multi-factor authentication (MFA) to add an extra layer of security for user accounts.\n4. Monitor and block the abusive IP address (5.5.5.5) to prevent further attempts from that source.\n5. Review the logs for any other suspicious activity or patterns that may indicate additional attacks or vulnerabilities.",
+    "retrieved": [
+      {
+        "id": "brute_force.md",
+        "text": "Brute Force Login\n- Typical signs: many 401/403 on /login, repeated failed password events, same IP across attempts.\n- Risk: account takeover.\n- Remediation: rate limiting, lockout/backoff, MFA, detect repeated failures, block abusive IPs.",
+        "score": 0.5548858642578125
+      },
+      {
+        "id": "ssrf.md",
+        "text": "SSRF (Server-Side Request Forgery)\n- Typical signs: user-controlled URL fetch like /fetch?url=http://...\n- High-risk targets: 169.254.169.254 (cloud metadata), localhost, internal IP ranges.\n- Risk: internal network access, secret leakage (cloud creds).\n- Remediation: allowlist domains, block link-local/internal IPs, disable redirects, validate URL scheme and DNS.",
+        "score": 0.32581809163093567
+      },
+      {
+        "id": "sqli.md",
+        "text": "SQL Injection (SQLi)\n- Typical signs: ' OR 1=1, UNION SELECT, information_schema, sleep(), benchmark(), --, /* */, ; DROP\n- Appears in URL parameters like ?id=1 OR 1=1 or in POST bodies.\n- Risk: attacker can read/modify database data.\n- Remediation: parameterized queries, input validation, least-privilege DB user, WAF rules, log and block repeated attempts.",
+        "score": 0.19717104732990265
+      }
+    ],
+    "metrics_no_rag": {
+      "word_count": 184,
+      "remediation_steps": 5,
+      "technical_terms": 6,
+      "names_attack": true,
+      "sources_cited": 0
+    },
+    "metrics_rag": {
+      "word_count": 167,
+      "remediation_steps": 5,
+      "technical_terms": 6,
+      "names_attack": true,
+      "sources_cited": 3
+    }
+  },
+  {
+    "scenario": "SQL Injection Attempt",
+    "no_rag": "1) The web server log entry indicates that a request was made to the server from the IP address 192.168.1.10, attempting to retrieve data from a database using a SQL injection technique. The request includes a payload that seeks to exploit a vulnerability by injecting a SQL command to extract usernames and passwords from the \"users\" table. This is dangerous because if the server is vulnerable, it could allow an attacker to gain unauthorized access to sensitive user information, potentially leading to data breaches and further exploitation.\n\n2) \n- Review and sanitize input data to prevent SQL injection vulnerabilities, ensuring that all user inputs are properly validated and escaped.\n- Implement a Web Application Firewall (WAF) to detect and block malicious requests, including SQL injection attempts.\n- Conduct a thorough security audit of the web application to identify and patch any vulnerabilities that could be exploited.\n- Monitor server logs regularly for unusual patterns or repeated attempts to exploit vulnerabilities, and set up alerts for suspicious activity.\n- Educate developers and staff on secure coding practices and the importance of security in web applications to reduce the risk of future vulnerabilities.",
+    "with_rag": "The web server log entry indicates that a request was made to the server with a SQL injection payload: `UNION SELECT username,password FROM users`. This type of attack attempts to manipulate the database query by injecting malicious SQL code, potentially allowing an attacker to read sensitive information, such as usernames and passwords, from the database. This poses a significant risk as it can lead to unauthorized access to user accounts and data breaches.\n\nTo address this issue, the following remediation or investigation steps should be taken:\n\n1. **Implement Parameterized Queries**: Ensure that all database queries use parameterized queries to prevent SQL injection attacks.\n2. **Input Validation**: Validate and sanitize all user inputs to ensure they conform to expected formats and do not contain malicious code.\n3. **Web Application Firewall (WAF)**: Deploy a WAF to detect and block SQL injection attempts in real-time.\n4. **Log Analysis**: Review server logs for similar patterns of suspicious activity to identify potential ongoing attacks or compromised accounts.\n5. **User Access Controls**: Limit database user privileges to the minimum necessary, reducing the impact of a successful SQL injection attack.",
+    "retrieved": [
+      {
+        "id": "sqli.md",
+        "text": "SQL Injection (SQLi)\n- Typical signs: ' OR 1=1, UNION SELECT, information_schema, sleep(), benchmark(), --, /* */, ; DROP\n- Appears in URL parameters like ?id=1 OR 1=1 or in POST bodies.\n- Risk: attacker can read/modify database data.\n- Remediation: parameterized queries, input validation, least-privilege DB user, WAF rules, log and block repeated attempts.",
+        "score": 0.4443415105342865
+      },
+      {
+        "id": "brute_force.md",
+        "text": "Brute Force Login\n- Typical signs: many 401/403 on /login, repeated failed password events, same IP across attempts.\n- Risk: account takeover.\n- Remediation: rate limiting, lockout/backoff, MFA, detect repeated failures, block abusive IPs.",
+        "score": 0.3114256262779236
+      },
+      {
+        "id": "ssrf.md",
+        "text": "SSRF (Server-Side Request Forgery)\n- Typical signs: user-controlled URL fetch like /fetch?url=http://...\n- High-risk targets: 169.254.169.254 (cloud metadata), localhost, internal IP ranges.\n- Risk: internal network access, secret leakage (cloud creds).\n- Remediation: allowlist domains, block link-local/internal IPs, disable redirects, validate URL scheme and DNS.",
+        "score": 0.2792629301548004
+      }
+    ],
+    "metrics_no_rag": {
+      "word_count": 191,
+      "remediation_steps": 7,
+      "technical_terms": 5,
+      "names_attack": true,
+      "sources_cited": 0
+    },
+    "metrics_rag": {
+      "word_count": 183,
+      "remediation_steps": 5,
+      "technical_terms": 10,
+      "names_attack": true,
+      "sources_cited": 3
+    }
+  }
+]

@@ -1,0 +1,33 @@
+# Environment — NEVER commit real keys
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+coverage.json
+coverage_html/
+
+# Runtime stores (generated at runtime, not source)
+alert_store/
+incident_store/
+live_logs/
+monitor/
+
+# Large downloaded data (real-world logs)
+data/realworld/
+
+# IDE & OS
+.DS_Store
+.idea/
+.vscode/
+
+# Claude internal
+.claude/

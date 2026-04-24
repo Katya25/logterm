@@ -1,0 +1,8 @@
+Model,Type,Accuracy,Precision,Recall (Danger),F1-Score,ROC-AUC,Train Time (s),Inference (ms/sample)
+Logistic Regression,Classical ML (TF-IDF),0.9783,0.9688,1.0,0.9841,1.0,0.0012,0.0019
+Naive Bayes,Classical ML (TF-IDF),0.6739,0.6739,1.0,0.8052,1.0,0.0004,0.0017
+Random Forest,Classical ML (TF-IDF),0.7826,0.7561,1.0,0.8611,0.9978,0.0788,0.3179
+Linear SVM,Classical ML (TF-IDF),0.9565,0.9394,1.0,0.9688,1.0,0.0115,0.0144
+Gradient Boosting,Classical ML (TF-IDF),0.7826,1.0,0.6774,0.8077,0.8054,0.2699,0.0052
+DistilBERT Zero-Shot,"HuggingFace (zero-shot, no fine-tuning)",0.3913,0.5789,0.3548,0.44,0.4602,0.0,27.4299
+DistilBERT Fine-tuned,"HuggingFace (fine-tuned, 3 epochs)",0.9565,0.9394,1.0,0.9688,1.0,12.4136,7.9955
